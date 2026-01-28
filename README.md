@@ -28,6 +28,10 @@ NLA_Proj/
 │   └── utils/                  # Utility functions
 │       ├── __init__.py
 │       └── export.py
+├── frontend/                   # Streamlit dashboard
+│   ├── app.py                  # Main dashboard application
+│   ├── requirements.txt        # Frontend-specific dependencies
+│   └── README.md               # Frontend documentation
 ├── .venv/                      # Virtual environment (hidden)
 ├── requirements.txt
 ├── .gitignore
@@ -58,6 +62,16 @@ python -m src.main
 Or from the project root:
 ```bash
 python3 -m src.main
+```
+
+### Run the Streamlit Dashboard
+
+From any terminal:
+
+```bash
+cd /Users/muftawoomar/Projects/NLA_Proj
+source .venv/bin/activate
+streamlit run frontend/app.py
 ```
 
 ### Example Output
@@ -247,8 +261,4 @@ Modify `src/config.py` to adjust:
 - Bet amount ranges
 - Anomaly operators
 - Detection algorithm parameters (see Compliance Detection System above)
-
-## License
-
-Internal use only.
 
