@@ -18,6 +18,13 @@ NLA_Proj/
 │   ├── anomalies/              # Anomaly injection modules
 │   │   ├── __init__.py
 │   │   └── injectors.py
+│   ├── detectors/              # Compliance detection modules
+│   │   ├── __init__.py
+│   │   ├── revenue_deviation.py
+│   │   ├── payout_ratio.py
+│   │   ├── transaction_structuring.py
+│   │   ├── reporting_delay.py
+│   │   └── alerts_generator.py
 │   └── utils/                  # Utility functions
 │       ├── __init__.py
 │       └── export.py
@@ -68,13 +75,23 @@ Generated 25 compliance flags
 
 Injecting anomalies...
 
+Running compliance detection algorithms...
+Running detection algorithms...
+  - Revenue Deviation Detector...
+  - Payout Ratio Breach Detector...
+  - Transaction Structuring Detector...
+  - Reporting Delay Detector...
+Generated 45 alerts
+
 Exporting datasets...
 ✓ Exported transactions.csv
 ✓ Exported daily_operator_summary.csv
 ✓ Exported compliance_flags.csv
+✓ Exported alerts.csv
 ✓ Exported transactions.parquet
 ✓ Exported daily_operator_summary.parquet
 ✓ Exported compliance_flags.parquet
+✓ Exported alerts.parquet
 
 ======================================================================
 INTENTIONAL ANOMALIES SUMMARY
@@ -106,12 +123,32 @@ INTENTIONAL ANOMALIES SUMMARY
 
 ======================================================================
 
+======================================================================
+DETECTION ALERTS SUMMARY
+======================================================================
+
+Total Alerts Generated: 45
+
+Alerts by Type:
+  - revenue_deviation: 12
+  - payout_ratio_breach: 8
+  - transaction_structuring: 15
+  - reporting_delay: 10
+
+Alerts by Severity:
+  - HIGH: 18
+  - MEDIUM: 20
+  - LOW: 7
+
+======================================================================
+
 Dataset generation complete!
 
 Files created:
   - transactions.csv (2,745,814 rows)
   - daily_operator_summary.csv (900 rows)
   - compliance_flags.csv (25 rows)
+  - alerts.csv (45 rows)
 
 Parquet versions also created.
 ```
@@ -120,7 +157,7 @@ Parquet versions also created.
 
 ## Generated Datasets
 
-The script generates three datasets in both CSV and Parquet formats:
+The script generates four datasets in both CSV and Parquet formats:
 
 1. **transactions.csv/parquet**
    - `transaction_id`, `operator_id`, `player_id`
@@ -134,6 +171,10 @@ The script generates three datasets in both CSV and Parquet formats:
 
 3. **compliance_flags.csv/parquet**
    - `operator_id`, `flag_type`, `severity`, `detected_at`
+
+4. **alerts.csv/parquet**
+   - `alert_id`, `operator_id`, `alert_type`, `severity`, `explanation`, `detected_at`
+   - Additional fields vary by alert type (e.g., `deviation_sigma`, `rtp`, `transaction_count`)
 
 ## Intentional Anomalies
 
@@ -163,6 +204,40 @@ The datasets include 6 types of intentional anomalies:
    - Random days with 25-35% GGR reduction
    - Creates inconsistency in reporting patterns
 
+## Compliance Detection System
+
+The system includes four explainable detection algorithms designed for regulatory compliance monitoring:
+
+### 1. Revenue Deviation Detector
+- **Rule**: `|Actual GGR – Expected GGR| > Xσ → Flag`
+- **Methodology**: Uses rolling 30-day mean and standard deviation to identify significant revenue deviations
+- **Configurable**: `REVENUE_DEVIATION_SIGMA_THRESHOLD` (default: 3.0σ)
+
+### 2. Payout Ratio Breach Detector
+- **Rule**: `If RTP outside approved range → Flag`
+- **Methodology**: Calculates Return to Player (RTP) = Total Payouts / Total Bets and compares against regulatory limits
+- **Configurable**: `PAYOUT_RATIO_MIN` (default: 0.85), `PAYOUT_RATIO_MAX` (default: 0.95)
+
+### 3. Transaction Structuring Detector
+- **Rule**: `Many small bets below threshold within time window → Flag`
+- **Methodology**: Identifies excessive small transactions (< threshold) within time windows to detect potential money laundering patterns
+- **Configurable**: 
+  - `STRUCTURING_THRESHOLD_AMOUNT` (default: $500)
+  - `STRUCTURING_TIME_WINDOW_HOURS` (default: 24 hours)
+  - `STRUCTURING_MIN_TRANSACTIONS` (default: 50)
+
+### 4. Reporting Delay Detector
+- **Rule**: `Missing or late daily summary → Flag`
+- **Methodology**: Compares expected reporting dates against actual submissions to identify missing or delayed reports
+- **Configurable**: `REPORTING_DELAY_HOURS` (default: 48 hours)
+
+### Explainability
+All alerts include detailed, regulatory-friendly explanations that provide:
+- Exact detection methodology used
+- Specific values and calculations
+- Regulatory compliance context
+- Clear severity assessment
+
 ## Configuration
 
 Modify `src/config.py` to adjust:
@@ -171,6 +246,7 @@ Modify `src/config.py` to adjust:
 - Tax rate
 - Bet amount ranges
 - Anomaly operators
+- Detection algorithm parameters (see Compliance Detection System above)
 
 ## License
 
