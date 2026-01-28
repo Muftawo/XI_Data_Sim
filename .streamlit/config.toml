@@ -1,0 +1,20 @@
+# Streamlit configuration file
+# This enables auto-reload when code files change
+
+[server]
+# Automatically rerun the app when Python files change
+runOnSave = true
+
+# Watch for changes in additional file types
+fileWatcherType = "auto"
+
+# Enable auto-refresh
+enableXsrfProtection = false
+
+[runner]
+# Fast reruns for development
+fastReruns = true
+
+# Magic commands enabled
+magicEnabled = true
+
