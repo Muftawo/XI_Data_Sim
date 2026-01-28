@@ -35,6 +35,13 @@ streamlit run app.py
 
 The application will open in your default web browser at `http://localhost:8501`
 
+### Auto-Reload Features
+
+The app is configured to automatically reload when:
+- **Code changes**: The app will automatically rerun when Python files are modified (configured in `.streamlit/config.toml`)
+- **Data refresh**: Use the "🔄 Refresh Data" button in the sidebar to manually reload data files after regenerating datasets
+- **Fast development**: Fast reruns are enabled for quicker development cycles
+
 ## Features
 
 - **Overview Dashboard**: Key metrics and summary visualizations

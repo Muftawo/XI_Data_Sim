@@ -7,6 +7,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 from pathlib import Path
+import os
 
 # Page configuration
 st.set_page_config(
@@ -26,25 +27,41 @@ COMPLIANCE_FLAGS_PATH = PROJECT_ROOT / "compliance_flags.parquet"
 ALERTS_PATH = PROJECT_ROOT / "alerts.parquet"
 
 
-@st.cache_data
-def load_data():
+def _get_data_version() -> int:
     """
-    Load all datasets with caching.
-    
-    Data is cached but will refresh when app is rerun (triggered by file changes).
-    Use the refresh button in the sidebar to manually reload data.
+    Compute a version hash based on the modification times of the data files.
+
+    Any time the parquet files on disk change, this hash changes. We use it as a
+    cache key so the app automatically reloads fresh data when files are updated.
+    """
+    mtimes = []
+    for path in [TRANSACTIONS_PATH, DAILY_SUMMARY_PATH, COMPLIANCE_FLAGS_PATH, ALERTS_PATH]:
+        try:
+            mtimes.append(path.stat().st_mtime)
+        except FileNotFoundError:
+            mtimes.append(0.0)
+    return hash(tuple(mtimes))
+
+
+@st.cache_data(show_spinner="Loading datasets...")
+def load_data(_version: int):
+    """
+    Load all datasets with caching keyed on file modification times.
+
+    When any of the parquet files changes on disk, `_get_data_version()` changes,
+    which invalidates this cache and forces a reload.
     """
     try:
         transactions = pd.read_parquet(TRANSACTIONS_PATH)
         daily_summary = pd.read_parquet(DAILY_SUMMARY_PATH)
         compliance_flags = pd.read_parquet(COMPLIANCE_FLAGS_PATH)
-        
+
         # Alerts file is optional (may not exist if no alerts generated)
         try:
             alerts = pd.read_parquet(ALERTS_PATH)
         except FileNotFoundError:
             alerts = pd.DataFrame()
-        
+
         return transactions, daily_summary, compliance_flags, alerts
     except FileNotFoundError as e:
         st.error(f"Data file not found: {e}")
@@ -59,21 +76,25 @@ def main():
     
     # Sidebar navigation
     st.sidebar.title("Navigation")
-    
-    # Refresh button to reload data
-    if st.sidebar.button("🔄 Refresh Data", help="Reload data files (useful after regenerating datasets)"):
+
+    # Optional manual refresh button (in addition to automatic reload on file change)
+    if st.sidebar.button(
+        "🔄 Refresh Data",
+        help="Force reload of data files (normally not needed, as the app auto-reloads when files change).",
+    ):
         load_data.clear()  # Clear cache to force reload
         st.rerun()
-    
+
     st.sidebar.markdown("---")
-    
+
     page = st.sidebar.radio(
         "Select Page",
-        ["Overview", "Transactions", "Daily Summary", "Compliance Flags", "Detection Alerts", "Anomaly Analysis"]
+        ["Overview", "Transactions", "Daily Summary", "Compliance Flags", "Detection Alerts", "Anomaly Analysis"],
     )
-    
-    # Load data
-    transactions, daily_summary, compliance_flags, alerts = load_data()
+
+    # Load data (cache is automatically invalidated when parquet files change)
+    data_version = _get_data_version()
+    transactions, daily_summary, compliance_flags, alerts = load_data(data_version)
     
     if transactions is None:
         st.stop()
