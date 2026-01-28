@@ -30,7 +30,7 @@ python -m src.main
 
 Then start the Streamlit app:
 ```bash
-streamlit run app.py
+streamlit run frontend/app.py
 ```
 
 The application will open in your default web browser at `http://localhost:8501`
