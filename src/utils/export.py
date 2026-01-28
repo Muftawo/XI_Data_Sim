@@ -9,6 +9,7 @@ def export_datasets(
     transactions_df: pd.DataFrame,
     daily_summary_df: pd.DataFrame,
     compliance_flags_df: pd.DataFrame,
+    alerts_df: pd.DataFrame = None,
     output_dir: str = "."
 ) -> None:
     """
@@ -18,6 +19,7 @@ def export_datasets(
         transactions_df: DataFrame with transaction data
         daily_summary_df: DataFrame with daily summary data
         compliance_flags_df: DataFrame with compliance flags
+        alerts_df: DataFrame with detection alerts (optional)
         output_dir: Directory to export files to
     """
     print("\nExporting datasets...")
@@ -30,6 +32,13 @@ def export_datasets(
     print("✓ Exported transactions.csv")
     print("✓ Exported daily_operator_summary.csv")
     print("✓ Exported compliance_flags.csv")
+    
+    # Export alerts if provided
+    if alerts_df is not None and len(alerts_df) > 0:
+        alerts_df.to_csv(f"{output_dir}/alerts.csv", index=False)
+        alerts_df.to_parquet(f"{output_dir}/alerts.parquet", index=False)
+        print("✓ Exported alerts.csv")
+        print("✓ Exported alerts.parquet")
     
     # Export to Parquet
     transactions_df.to_parquet(f"{output_dir}/transactions.parquet", index=False)
