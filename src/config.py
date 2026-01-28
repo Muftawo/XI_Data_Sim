@@ -43,3 +43,12 @@ MISSING_DATA_OPERATOR = "OPR_005"
 # Missing data dates (relative to START_DATE)
 MISSING_DATA_DAY_OFFSETS = [15, 16, 45]
 
+# Detection parameters
+REVENUE_DEVIATION_SIGMA_THRESHOLD = 3.0  # Flag if deviation > 3 standard deviations
+PAYOUT_RATIO_MIN = 0.85  # Minimum approved RTP (Return to Player)
+PAYOUT_RATIO_MAX = 0.95  # Maximum approved RTP
+STRUCTURING_THRESHOLD_AMOUNT = 500  # Bet amount threshold for structuring detection
+STRUCTURING_TIME_WINDOW_HOURS = 24  # Time window for structuring detection
+STRUCTURING_MIN_TRANSACTIONS = 50  # Minimum transactions to flag structuring
+REPORTING_DELAY_HOURS = 48  # Maximum allowed delay for daily summary reporting
+
