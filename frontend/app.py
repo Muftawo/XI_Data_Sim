@@ -28,7 +28,12 @@ ALERTS_PATH = PROJECT_ROOT / "alerts.parquet"
 
 @st.cache_data
 def load_data():
-    """Load all datasets with caching."""
+    """
+    Load all datasets with caching.
+    
+    Data is cached but will refresh when app is rerun (triggered by file changes).
+    Use the refresh button in the sidebar to manually reload data.
+    """
     try:
         transactions = pd.read_parquet(TRANSACTIONS_PATH)
         daily_summary = pd.read_parquet(DAILY_SUMMARY_PATH)
@@ -52,18 +57,26 @@ def main():
     st.title("📊 NLA Operator Compliance Dashboard")
     st.markdown("---")
     
+    # Sidebar navigation
+    st.sidebar.title("Navigation")
+    
+    # Refresh button to reload data
+    if st.sidebar.button("🔄 Refresh Data", help="Reload data files (useful after regenerating datasets)"):
+        load_data.clear()  # Clear cache to force reload
+        st.rerun()
+    
+    st.sidebar.markdown("---")
+    
+    page = st.sidebar.radio(
+        "Select Page",
+        ["Overview", "Transactions", "Daily Summary", "Compliance Flags", "Detection Alerts", "Anomaly Analysis"]
+    )
+    
     # Load data
     transactions, daily_summary, compliance_flags, alerts = load_data()
     
     if transactions is None:
         st.stop()
-    
-    # Sidebar navigation
-    st.sidebar.title("Navigation")
-    page = st.sidebar.radio(
-        "Select Page",
-        ["Overview", "Transactions", "Daily Summary", "Compliance Flags", "Detection Alerts", "Anomaly Analysis"]
-    )
     
     if page == "Overview":
         show_overview(transactions, daily_summary, compliance_flags, alerts)
