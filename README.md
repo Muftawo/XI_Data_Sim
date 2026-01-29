@@ -32,6 +32,7 @@ NLA_Proj/
 │   ├── app.py                  # Main dashboard application
 │   ├── requirements.txt        # Frontend-specific dependencies
 │   └── README.md               # Frontend documentation
+├── images/                      # Screenshots and documentation images
 ├── .venv/                      # Virtual environment (hidden)
 ├── requirements.txt
 ├── .gitignore
@@ -73,6 +74,12 @@ cd /Users/muftawoomar/Projects/NLA_Proj
 source .venv/bin/activate
 streamlit run frontend/app.py
 ```
+
+The dashboard provides interactive visualizations and analysis tools for exploring the generated data:
+
+![Dashboard Overview](images/Dashboard%20overview.png)
+
+![Dashboard Overview 2](images/Dashboard%20overview%202.png)
 
 ### Example Output
 
@@ -178,10 +185,14 @@ The script generates four datasets in both CSV and Parquet formats:
    - `bet_amount`, `payout_amount`, `game_type`
    - `timestamp`, `channel`
 
+   ![Sample Transaction Data](images/sample%20trasaction%20data.png)
+
 2. **daily_operator_summary.csv/parquet**
    - `operator_id`, `date`
    - `total_bets`, `total_payouts`, `GGR`
    - `tax_due`, `tax_paid`
+
+   ![Daily Summary Dashboard](images/Daily%20summary.png)
 
 3. **compliance_flags.csv/parquet**
    - `operator_id`, `flag_type`, `severity`, `detected_at`
